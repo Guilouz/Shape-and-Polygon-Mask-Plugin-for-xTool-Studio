@@ -539,6 +539,101 @@ function copyFileRangeSync(srcPath, srcOffset, length, dstFd) {
   }
 }
 
+/** SHA256 (hex) of the ASAR header JSON of an existing archive */
+function asarHeaderHash(asarPath) {
+  const fd = fs.openSync(asarPath, 'r');
+  try {
+    const prefix = Buffer.alloc(16);
+    fs.readSync(fd, prefix, 0, 16, 0);
+    const jsonLen = prefix.readUInt32LE(12);
+    const jsonBuf = Buffer.alloc(jsonLen);
+    fs.readSync(fd, jsonBuf, 0, jsonLen, 16);
+    return crypto.createHash('sha256').update(jsonBuf).digest('hex');
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+/** Byte patterns under which a hex hash may be stored in the .exe (UTF-8 / UTF-16LE, lower / upper case) */
+function hashForms(hash) {
+  const h = hash.toLowerCase();
+  return [
+    Buffer.from(h, 'utf8'),
+    Buffer.from(h.toUpperCase(), 'utf8'),
+    Buffer.from(h, 'utf16le'),
+    Buffer.from(h.toUpperCase(), 'utf16le')
+  ];
+}
+
+/** Counts how many times a hash appears in a buffer */
+function countHash(buf, hash) {
+  let n = 0;
+  for (const f of hashForms(hash)) {
+    let pos = 0;
+    while ((pos = buf.indexOf(f, pos)) !== -1) { n++; pos += f.length; }
+  }
+  return n;
+}
+
+/** Replaces every occurrence of fromHash by toHash inside an .exe (in place, same length). Returns the count. */
+function swapHashInFile(exePath, buf, fromHash, toHash) {
+  const src = hashForms(fromHash);
+  const dst = hashForms(toHash);
+  const fd = fs.openSync(exePath, 'r+');
+  let count = 0;
+  try {
+    for (let i = 0; i < src.length; i++) {
+      let pos = 0;
+      while ((pos = buf.indexOf(src[i], pos)) !== -1) {
+        fs.writeSync(fd, dst[i], 0, dst[i].length, pos);
+        count++;
+        pos += src[i].length;
+      }
+    }
+  } finally {
+    fs.closeSync(fd);
+  }
+  return count;
+}
+
+/** .exe files located next to the "resources" folder (xTool Studio.exe first, uninstaller excluded) */
+function windowsExeFiles(resourcesDir) {
+  const dir = path.resolve(resourcesDir, '..');
+  let names = [];
+  try { names = fs.readdirSync(dir); } catch { /* ignore */ }
+  return names
+    .filter(n => /\.exe$/i.test(n) && !/unins|uninstall/i.test(n))
+    .map(n => path.join(dir, n))
+    .sort((a, b) => Number(/xtool studio\.exe$/i.test(path.basename(b))) - Number(/xtool studio\.exe$/i.test(path.basename(a))));
+}
+
+/**
+ * Makes the hash stored in xTool Studio's .exe equal to toHash.
+ * fromHashes = hashes the .exe may currently contain (tried in order).
+ * Returns { status: 'patched' | 'ok' | 'none', exe, count }
+ *   patched = hash replaced, ok = already correct, none = no embedded hash found (integrity check not used)
+ */
+function syncWindowsIntegrity(resourcesDir, fromHashes, toHash) {
+  const froms = [...new Set(fromHashes.filter(h => h && h !== toHash))];
+  for (const exe of windowsExeFiles(resourcesDir)) {
+    let buf;
+    try {
+      if (fs.statSync(exe).size > 1.5 * 1024 * 1024 * 1024) continue;
+      buf = fs.readFileSync(exe);
+    } catch { continue; }
+    if (countHash(buf, toHash) > 0) return { status: 'ok', exe, count: 0 };
+    for (const from of froms) {
+      if (countHash(buf, from) > 0) {
+        const count = swapHashInFile(exe, buf, from, toHash);
+        return { status: 'patched', exe, count };
+      }
+    }
+  }
+  return { status: 'none', exe: null, count: 0 };
+}
+
+const resourcesDirOf = asarPath => path.dirname(asarPath);
+
 function getPaths() {
   let resourcesDir;
   let appBundle = null;
@@ -688,6 +783,22 @@ export async function checkStatus() {
   if (IS_MAC) {
     console.log(`📄 Plist Backup   → ${fs.existsSync(plistBackupPath) ? 'YES (' + plistBackupPath + ')' : 'NO'}`);
   }
+  if (IS_WIN) {
+    let integrity = '⚪ No embedded hash found in the .exe (integrity check not used)';
+    try {
+      const curHash = asarHeaderHash(asarPath);
+      for (const exe of windowsExeFiles(path.dirname(asarPath))) {
+        const buf = fs.readFileSync(exe);
+        if (countHash(buf, curHash) > 0) { integrity = `✅ OK (${path.basename(exe)} matches app.asar)`; break; }
+        const bakHash = hasBackup ? asarHeaderHash(backupPath) : null;
+        if (bakHash && bakHash !== curHash && countHash(buf, bakHash) > 0) {
+          integrity = `❌ MISMATCH (${path.basename(exe)} expects the original app.asar) — xTool Studio will not start. Run the installer again.`;
+          break;
+        }
+      }
+    } catch { integrity = '⚠️  Could not be checked'; }
+    console.log(`🔐 ASAR Integrity → ${integrity}`);
+  }
   console.log(`🔖 Plugin Version → v${plugin_version}`);
   const pluginStatusText = isPatched ? '✅ INSTALLED' : '⚪ NOT INSTALLED';
   const statusDisplay = installedLang ? `${pluginStatusText} - ${installedLang}` : pluginStatusText;
@@ -791,6 +902,10 @@ export async function installPlugin(lang = 'en') {
     fs.closeSync(outFd);
   }
 
+  // Windows: hashes needed to update the integrity value stored in the .exe
+  const hashBeforeSwap = IS_WIN ? asarHeaderHash(asarPath) : null;
+  const hashOfOriginal = IS_WIN ? asarHeaderHash(backupPath) : null;
+
   let attempts = 0;
   let warnedLock = false;
   while (true) {
@@ -809,6 +924,23 @@ export async function installPlugin(lang = 'en') {
         warnedLock = true;
       }
       await new Promise(r => setTimeout(r, 1000));
+    }
+  }
+
+  if (IS_WIN) {
+    try {
+      const res = syncWindowsIntegrity(path.dirname(asarPath), [hashBeforeSwap, hashOfOriginal], headerHash);
+      if (res.status === 'patched') {
+        console.log(`🔐 Updated ASAR integrity hash in ${path.basename(res.exe)}.`);
+      } else if (res.status === 'ok') {
+        console.log('🔐 ASAR integrity hash in the .exe is already up to date.');
+      } else {
+        console.log('ℹ️  No ASAR integrity hash found in the .exe — nothing to update.');
+      }
+    } catch (err) {
+      // Never leave xTool Studio in a state where it cannot start: put the original archive back
+      try { fs.copyFileSync(backupPath, asarPath); } catch { /* ignore */ }
+      throw new Error(`❌ ${red}Could not update the ASAR integrity hash in xTool Studio's .exe (${err.message}). The original app.asar was restored.${reset}`);
     }
   }
 
@@ -873,8 +1005,30 @@ export async function uninstallPlugin() {
   }
 
   await waitForXToolToClose('uninstallation');
+
+  // Windows: put the original integrity hash back in the .exe first
+  let winSwap = null;
+  if (IS_WIN && fs.existsSync(asarPath)) {
+    const patchedHash = asarHeaderHash(asarPath);
+    const originalHash = asarHeaderHash(backupPath);
+    if (patchedHash !== originalHash) {
+      const res = syncWindowsIntegrity(resourcesDirOf(asarPath), [patchedHash], originalHash);
+      if (res.status === 'patched') {
+        winSwap = { patchedHash, originalHash };
+        console.log(`🔐 Restored original ASAR integrity hash in ${path.basename(res.exe)}.`);
+      }
+    }
+  }
+
   console.log('🔄 Restoring original app.asar...');
-  fs.copyFileSync(backupPath, asarPath);
+  try {
+    fs.copyFileSync(backupPath, asarPath);
+  } catch (err) {
+    if (winSwap) {
+      try { syncWindowsIntegrity(resourcesDirOf(asarPath), [winSwap.originalHash], winSwap.patchedHash); } catch { /* ignore */ }
+    }
+    throw err;
+  }
 
   if (IS_MAC) {
     if (plistPath && fs.existsSync(plistBackupPath)) {

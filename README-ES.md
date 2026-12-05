@@ -68,7 +68,9 @@ Esta es una adaptación del plugin de Gatis Udrass, al que he añadido nuevas fu
 ### 🧩 Compatibilidad
 
 - xTool Studio v1.9.11
-- xTool Studio Pre-Release v1.10.2
+- xTool Studio v1.10.15
+- xTool Studio v1.11.9
+- xTool Studio v1.11.12
 
 <br />
 

@@ -167,6 +167,25 @@ To remove the plugin and restore the original unpatched xTool Studio archive at 
 
 <br />
 
+## 📐 Calibrating the scale
+
+For the dimensions shown by the plugin to match the real ones, you need to calibrate the scale using a flat object:
+
+  **1.** Accurately measure the width of a flat object.<br />
+  **2.** Place the object on the machine bed.<br />
+  **3.** Start a scan from **xTool Studio**.<br />
+  **4.** Open `Smart Mask`, then choose `Mask`.<br />
+  **5.** Select a shape, for example `□ Square`, and draw it, fitting it exactly to the width of the object.<br />
+  **6.** Enter the real width of the object in the `Real width` field, in the selected unit (mm or in), then click `Calibrate`.
+
+The shape does not change size on screen, only the displayed dimensions are corrected.
+
+> [!NOTE]
+> The calibration is saved: it is kept for future sessions, even after closing **xTool Studio**.
+> The `Reset scale` link restores the default scale.
+
+<br />
+
 ## ⌨️ Keyboard Shortcuts
 
 | Shortcut | Action |
@@ -192,6 +211,8 @@ To remove the plugin and restore the original unpatched xTool Studio archive at 
 | Gesture | Action |
 |:--|:--|
 | **Drag** | Draw the shape |
+| **Drag** a handle (corner or side) | Resize while the opposite corner or side stays fixed |
+| <kbd>Alt</kbd> / <kbd>⌥</kbd> + **Drag** a handle | Resize from the center |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + **Drag** | Toggle draw mode: ⌖ From Center ↔ ⛶ From Corner |
 | <kbd>Shift</kbd> + **Drag** | Circle → Ellipse · Square → Rectangle · Ring → Free ring |
 | <kbd>Shift</kbd> + **Rotate** | Rotate in **15°** steps |
@@ -199,7 +220,7 @@ To remove the plugin and restore the original unpatched xTool Studio archive at 
 | **Click** a point *(polygon)* | Select and move the point |
 | <kbd>Alt</kbd> + **Click** a point *(polygon)* | Delete that point |
 | **Right-click** *(polygon)* | Delete the point under the cursor, otherwise the last point |
-| **Click** canvas buttons | Cancel · Undo · Apply |
+| **Click** canvas buttons | Undo · Redo · Cancel · Apply |
 
 <br />
 

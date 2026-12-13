@@ -167,6 +167,25 @@ Pour supprimer le plugin et restaurer à tout moment l'archive d'origine non mod
 
 <br />
 
+## 📐 Calibrer l'échelle
+
+Pour que les dimensions affichées par le plugin correspondent aux dimensions réelles, il est important de calibrer l'échelle à l'aide d'un objet plat, pour cela :
+
+  **1.** Mesurez précisément la largeur d'un objet plat.<br />
+  **2.** Placez l'objet sur le plateau de la machine.<br />
+  **3.** Lancez un scan depuis **xTool Studio**.<br />
+  **4.** Ouvrez `Masque intelligent`, puis choisissez `Masque`.<br />
+  **5.** Sélectionnez une forme, par exemple `□ Carré`, et dessinez-la en l'ajustant parfaitement à la largeur de l'objet.<br />
+  **6.** Saisissez la largeur réelle de l'objet dans le champ `Largeur réelle`, dans l'unité sélectionnée (mm ou in), puis cliquez sur `Calibrer`.
+
+La forme ne change pas de taille à l'écran, seules les dimensions affichées sont corrigées.
+
+> [!NOTE]
+> Le calibrage est enregistré : il est conservé pour les sessions suivantes, même après la fermeture de **xTool Studio**.
+> Le lien `Réinitialiser l'échelle` permet de revenir à l'échelle par défaut.
+
+<br />
+
 ## ⌨️ Raccourcis clavier
 
 | Raccourci | Action |
@@ -192,6 +211,8 @@ Pour supprimer le plugin et restaurer à tout moment l'archive d'origine non mod
 | Geste | Action |
 |:--|:--|
 | **Glisser** | Dessiner la forme |
+| **Glisser** une poignée (coin ou côté) | Redimensionner en gardant le coin ou le côté opposé fixe |
+| <kbd>Alt</kbd> / <kbd>⌥</kbd> + **Glisser** une poignée | Redimensionner depuis le centre |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + **Glisser** | Inverser le mode de tracé : ⌖ Depuis un centre ↔ ⛶ Depuis un coin |
 | <kbd>Maj</kbd> + **Glisser** | Cercle → Ellipse · Carré → Rectangle · Anneau → Anneau libre |
 | <kbd>Maj</kbd> + **Rotation** | Rotation par pas de **15°** |
@@ -199,7 +220,7 @@ Pour supprimer le plugin et restaurer à tout moment l'archive d'origine non mod
 | **Clic** sur un point *(polygone)* | Sélectionner et déplacer le point |
 | <kbd>Alt</kbd> + **Clic** sur un point *(polygone)* | Supprimer ce point |
 | **Clic droit** *(polygone)* | Supprimer le point sous le curseur, sinon le dernier point |
-| **Clic** sur les boutons du canevas | Annuler · Retour · Appliquer |
+| **Clic** sur les boutons du canevas | Annuler · Rétablir · Retour · Appliquer |
 
 <br />
 

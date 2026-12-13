@@ -167,6 +167,25 @@ So entfernen Sie das Plugin und stellen jederzeit das unveränderte Original-Arc
 
 <br />
 
+## 📐 Maßstab kalibrieren
+
+Damit die vom Plugin angezeigten Maße den tatsächlichen Maßen entsprechen, muss der Maßstab mithilfe eines flachen Objekts kalibriert werden:
+
+  **1.** Messen Sie die Breite eines flachen Objekts genau.<br />
+  **2.** Legen Sie das Objekt auf die Arbeitsfläche der Maschine.<br />
+  **3.** Starten Sie einen Scan in **xTool Studio**.<br />
+  **4.** Öffnen Sie `Intelligente Maske` und wählen Sie `Maske`.<br />
+  **5.** Wählen Sie eine Form, zum Beispiel `□ Quadrat`, zeichnen Sie sie und passen Sie sie exakt an die Breite des Objekts an.<br />
+  **6.** Geben Sie die tatsächliche Breite des Objekts in der gewählten Einheit (mm oder in) in das Feld `Echte Breite` ein und klicken Sie auf `Kalibrieren`.
+
+Die Form ändert ihre Größe auf dem Bildschirm nicht, nur die angezeigten Maße werden korrigiert.
+
+> [!NOTE]
+> Die Kalibrierung wird gespeichert: Sie bleibt für künftige Sitzungen erhalten, auch nach dem Schließen von **xTool Studio**.
+> Über den Link `Maßstab zurücksetzen` kehren Sie zum Standardmaßstab zurück.
+
+<br />
+
 ## ⌨️ Tastenkürzel
 
 | Kürzel | Aktion |
@@ -192,6 +211,8 @@ So entfernen Sie das Plugin und stellen jederzeit das unveränderte Original-Arc
 | Geste | Aktion |
 |:--|:--|
 | **Ziehen** | Form zeichnen |
+| **Ziehen** an einem Griff (Ecke oder Seite) | Größe ändern, die gegenüberliegende Ecke oder Seite bleibt fixiert |
+| <kbd>Alt</kbd> / <kbd>⌥</kbd> + **Ziehen** an einem Griff | Größe von der Mitte aus ändern |
 | <kbd>Strg</kbd> / <kbd>⌘</kbd> + **Ziehen** | Zeichenmodus umkehren: ⌖ Von der Mitte ↔ ⛶ Von der Ecke |
 | <kbd>Umschalt</kbd> + **Ziehen** | Kreis → Ellipse · Quadrat → Rechteck · Ring → Freier Ring |
 | <kbd>Umschalt</kbd> + **Drehen** | In **15°**-Schritten drehen |
@@ -199,7 +220,7 @@ So entfernen Sie das Plugin und stellen jederzeit das unveränderte Original-Arc
 | **Klick** auf einen Punkt *(Polygon)* | Punkt auswählen und verschieben |
 | <kbd>Alt</kbd> + **Klick** auf einen Punkt *(Polygon)* | Diesen Punkt löschen |
 | **Rechtsklick** *(Polygon)* | Punkt unter dem Cursor löschen, sonst den letzten Punkt |
-| **Klick** auf die Canvas-Schaltflächen | Abbrechen · Rückgängig · Anwenden |
+| **Klick** auf die Canvas-Schaltflächen | Rückgängig · Wiederholen · Abbrechen · Anwenden |
 
 <br />
 

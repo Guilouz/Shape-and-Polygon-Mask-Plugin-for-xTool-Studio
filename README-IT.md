@@ -167,6 +167,25 @@ Per rimuovere il plugin e ripristinare in qualsiasi momento l'archivio originale
 
 <br />
 
+## 📐 Calibrare la scala
+
+Affinché le dimensioni mostrate dal plugin corrispondano a quelle reali, è importante calibrare la scala con un oggetto piatto:
+
+  **1.** Misurate con precisione la larghezza di un oggetto piatto.<br />
+  **2.** Posizionate l'oggetto sul piano di lavoro della macchina.<br />
+  **3.** Avviate una scansione da **xTool Studio**.<br />
+  **4.** Aprite `Maschera intelligente`, quindi scegliete `Maschera`.<br />
+  **5.** Selezionate una forma, per esempio `□ Quadrato`, e disegnatela adattandola esattamente alla larghezza dell'oggetto.<br />
+  **6.** Inserite la larghezza reale dell'oggetto nel campo `Larghezza reale`, nell'unità selezionata (mm o in), quindi fate clic su `Calibra`.
+
+La forma non cambia dimensione sullo schermo, vengono corrette solo le dimensioni visualizzate.
+
+> [!NOTE]
+> La calibrazione viene salvata: resta valida per le sessioni successive, anche dopo la chiusura di **xTool Studio**.
+> Il link `Reimposta scala` consente di tornare alla scala predefinita.
+
+<br />
+
 ## ⌨️ Scorciatoie da tastiera
 
 | Scorciatoia | Azione |
@@ -192,6 +211,8 @@ Per rimuovere il plugin e ripristinare in qualsiasi momento l'archivio originale
 | Gesto | Azione |
 |:--|:--|
 | **Trascina** | Disegna la forma |
+| **Trascina** una maniglia (angolo o lato) | Ridimensiona mantenendo fisso l'angolo o il lato opposto |
+| <kbd>Alt</kbd> / <kbd>⌥</kbd> + **Trascina** una maniglia | Ridimensiona dal centro |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + **Trascina** | Inverte la modalità di tracciamento: ⌖ Dal centro ↔ ⛶ Dall'angolo |
 | <kbd>Maiusc</kbd> + **Trascina** | Cerchio → Ellisse · Quadrato → Rettangolo · Anello → Anello libero |
 | <kbd>Maiusc</kbd> + **Rotazione** | Ruota a passi di **15°** |
@@ -199,7 +220,7 @@ Per rimuovere il plugin e ripristinare in qualsiasi momento l'archivio originale
 | **Clic** su un punto *(poligono)* | Seleziona e sposta il punto |
 | <kbd>Alt</kbd> + **Clic** su un punto *(poligono)* | Elimina quel punto |
 | **Clic destro** *(poligono)* | Elimina il punto sotto il cursore, altrimenti l'ultimo punto |
-| **Clic** sui pulsanti della tela | Annulla · Indietro · Applica |
+| **Clic** sui pulsanti della tela | Indietro · Ripristina · Annulla · Applica |
 
 <br />
 

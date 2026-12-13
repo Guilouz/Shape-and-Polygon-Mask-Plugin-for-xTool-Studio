@@ -167,6 +167,25 @@ Para eliminar el plugin y restaurar en cualquier momento el archivo original sin
 
 <br />
 
+## 📐 Calibrar la escala
+
+Para que las dimensiones que muestra el plugin coincidan con las reales, es importante calibrar la escala con un objeto plano:
+
+  **1.** Mida con precisión el ancho de un objeto plano.<br />
+  **2.** Coloque el objeto en la base de la máquina.<br />
+  **3.** Inicie un escaneo desde **xTool Studio**.<br />
+  **4.** Abra `Máscara inteligente` y elija `Máscara`.<br />
+  **5.** Seleccione una forma, por ejemplo `□ Cuadrado`, y dibújela ajustándola exactamente al ancho del objeto.<br />
+  **6.** Introduzca el ancho real del objeto en el campo `Ancho real`, en la unidad seleccionada (mm o in), y haga clic en `Calibrar`.
+
+La forma no cambia de tamaño en la pantalla, solo se corrigen las dimensiones mostradas.
+
+> [!NOTE]
+> La calibración se guarda: se conserva para las próximas sesiones, incluso después de cerrar **xTool Studio**.
+> El enlace `Restablecer escala` permite volver a la escala predeterminada.
+
+<br />
+
 ## ⌨️ Atajos de teclado
 
 | Atajo | Acción |
@@ -192,6 +211,8 @@ Para eliminar el plugin y restaurar en cualquier momento el archivo original sin
 | Gesto | Acción |
 |:--|:--|
 | **Arrastrar** | Dibujar la forma |
+| **Arrastrar** un tirador (esquina o lado) | Redimensionar manteniendo fija la esquina o el lado opuesto |
+| <kbd>Alt</kbd> / <kbd>⌥</kbd> + **Arrastrar** un tirador | Redimensionar desde el centro |
 | <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + **Arrastrar** | Invertir el modo de trazado: ⌖ Desde el centro ↔ ⛶ Desde la esquina |
 | <kbd>Mayús</kbd> + **Arrastrar** | Círculo → Elipse · Cuadrado → Rectángulo · Anillo → Anillo libre |
 | <kbd>Mayús</kbd> + **Rotación** | Rotar en pasos de **15°** |
@@ -199,7 +220,7 @@ Para eliminar el plugin y restaurar en cualquier momento el archivo original sin
 | **Clic** en un punto *(polígono)* | Seleccionar y mover el punto |
 | <kbd>Alt</kbd> + **Clic** en un punto *(polígono)* | Eliminar ese punto |
 | **Clic derecho** *(polígono)* | Eliminar el punto bajo el cursor o, si no hay, el último punto |
-| **Clic** en los botones del lienzo | Cancelar · Deshacer · Aplicar |
+| **Clic** en los botones del lienzo | Deshacer · Rehacer · Cancelar · Aplicar |
 
 <br />
 

@@ -71,6 +71,7 @@ Dies ist eine Portierung des Plugins von Gatis Udrass, die ich um neue Funktione
 - xTool Studio v1.10.15
 - xTool Studio v1.11.9
 - xTool Studio v1.11.12
+- xTool Studio v1.11.13
 
 <br />
 

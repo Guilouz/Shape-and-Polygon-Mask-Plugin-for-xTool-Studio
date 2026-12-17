@@ -30,6 +30,7 @@ This is a port of Gatis Udrass’s plugin, to which I have added a lot of new fe
 - xTool Studio v1.10.15
 - xTool Studio v1.11.9
 - xTool Studio v1.11.12
+- xTool Studio v1.11.13
 
 <br />
 

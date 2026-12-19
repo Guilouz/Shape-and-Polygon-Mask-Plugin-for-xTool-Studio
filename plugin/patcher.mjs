@@ -6,7 +6,7 @@ import { execFileSync } from 'child_process';
 import readline from 'readline';
 import { fileURLToPath, pathToFileURL } from 'url';
 
-const plugin_version = "5.7.0"
+const plugin_version = "5.8.0"
 
 const IS_WIN = process.platform === 'win32';
 const IS_MAC = process.platform === 'darwin';
@@ -741,6 +741,65 @@ async function waitForXToolToClose(action) {
 }
 
 /** Commands */
+/**
+ * Runs `node --check` on a buffer treated as an ES module.
+ * Returns { ok:true } or { ok:false, message }.
+ * The (possibly huge) source line printed by Node is never echoed back: only the error message is kept.
+ */
+function checkEsmSyntax(buf) {
+  const file = path.join(os.tmpdir(), `.xtool-syntax-check-${process.pid}-${Date.now()}.mjs`);
+  try {
+    fs.writeFileSync(file, buf);
+    execFileSync(process.execPath, ['--check', file], { stdio: 'pipe', maxBuffer: 256 * 1024 * 1024 });
+    return { ok: true };
+  } catch (err) {
+    const lines = String(err.stderr || err.message || '').split(/\r?\n/);
+    // Node prints: "<file>:<line>", source line (huge), caret line (spaces only on huge lines), blank, "SyntaxError: ...", stack.
+    // Only short lines that START with an error name are accepted: the huge source line may contain "Error: " in its text.
+    let msg = lines.find(l => l.length < 500 && /^[A-Za-z]*Error(\s*\[[^\]]*\])?: /.test(l));
+    if (!msg) { const i = lines.findIndex(l => l.length < 500 && /^\s*$/.test(l)); msg = i >= 0 ? lines.slice(i + 1).find(l => l.trim() && l.length < 500) : null; }
+    msg = msg || 'unknown error';
+    const raw = lines.map(l => (l.length > 220 ? l.slice(0, 220) + `…[${l.length} chars]` : l)).filter(l => l.trim()).slice(0, 12).join('\n   ');
+    return { ok: false, message: msg.trim(), raw };
+  } finally {
+    try { fs.unlinkSync(file); } catch { /* ignore */ }
+  }
+}
+
+/**
+ * Finds the character offset of a syntax error. Node clamps its caret on very long (minified) lines,
+ * so the offset is found by bisection: the smallest prefix that already raises the same error.
+ */
+function locateSyntaxError(buf, message) {
+  let lo = 0, hi = buf.length;               // invariant: prefix(hi) fails with `message`
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    const r = checkEsmSyntax(buf.subarray(0, mid));
+    if (!r.ok && r.message === message) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+/** Human-readable description of a syntax error position (offset in bytes of the UTF-8 buffer) */
+function describeSyntaxError(buf, offset) {
+  const text = buf.subarray(0, offset).toString('utf8');
+  const full = buf.toString('utf8');
+  const chars = text.length;
+  const line = text.split('\n').length;
+  const column = chars - (text.lastIndexOf('\n') + 1);
+  const context = full.slice(Math.max(0, chars - 200), chars) + ' ⟦HERE⟧ ' + full.slice(chars, chars + 120);
+  const markerIdx = full.search(/XTOOL_MASK_PLUGIN_[A-Z]{2}/);
+  let where = 'in the original xTool Studio code (far from the plugin)';
+  if (markerIdx >= 0) {
+    const ui = full.indexOf('circle-mask-ui');
+    const rel = chars - markerIdx;
+    if (rel >= 0 && rel < 400000 && full.slice(markerIdx, chars).indexOf('MaskCtrl`') === -1) where = `inside the injected plugin runtime (${rel} characters after its start)`;
+    else if (ui >= 0 && Math.abs(chars - ui) < 60000) where = 'inside or next to the injected Shape Mask UI';
+    else if (Math.abs(rel) < 60000) where = 'next to the injected plugin code';
+  }
+  return { line, column, context, where };
+}
+
 export async function checkStatus() {
   const { asarPath, backupPath, plistBackupPath } = getPaths();
   if (!fs.existsSync(asarPath)) {
@@ -873,14 +932,32 @@ export async function installPlugin(lang = 'en') {
   const patchedBuf = Buffer.from(patchedCode, 'utf8');
 
   // Verify ES module syntax before writing to ASAR
-  const syntaxCheckFile = path.join(os.tmpdir(), `.xtool-syntax-check-${process.pid}.mjs`);
-  try {
-    fs.writeFileSync(syntaxCheckFile, patchedBuf);
-    execFileSync(process.execPath, ['--check', syntaxCheckFile], { stdio: 'pipe' });
+  const syntaxResult = checkEsmSyntax(patchedBuf);
+  if (syntaxResult.ok) {
     console.log('✅ JavaScript ES module syntax check passed!');
-  } finally {
-    if (fs.existsSync(syntaxCheckFile)) {
-      fs.unlinkSync(syntaxCheckFile);
+  } else {
+    // Does the ORIGINAL xTool Studio code pass the same check with this Node?
+    const originalResult = checkEsmSyntax(originalBuf);
+    if (!originalResult.ok && originalResult.message === syntaxResult.message) {
+      console.log(
+        `⚠️  ${yellow}This Node (${process.version}) cannot parse xTool Studio's own, unpatched code either:${reset}\n` +
+        `   ${originalResult.message}\n` +
+        `   The syntax check is skipped (it would fail with or without the plugin). Use a more recent Node to re-enable it.`
+      );
+    } else {
+      console.log('🔎 Locating the syntax error (a few seconds)...');
+      const offset = locateSyntaxError(patchedBuf, syntaxResult.message);
+      const d = describeSyntaxError(patchedBuf, offset);
+      const debugFile = path.join(SCRIPT_DIR, 'xtool-patched-debug.mjs');
+      try { fs.writeFileSync(debugFile, patchedBuf); } catch { /* ignore */ }
+      throw new Error(
+        `❌ ${red}The patched code is not valid JavaScript: ${syntaxResult.message}${reset}\n` +
+        `   Node ${process.version} | line ${d.line}, column ${d.column} | ${d.where}\n` +
+        `   Original (unpatched) code passes the check: ${originalResult.ok ? 'yes -> the plugin patch breaks it' : 'no'}\n` +
+        `   Node output (trimmed):\n   ${syntaxResult.raw}\n` +
+        `   Context:\n   ${d.context}\n` +
+        `   Patched file saved for inspection: ${debugFile}\n`
+      );
     }
   }
 

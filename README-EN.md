@@ -72,6 +72,7 @@ This is a port of Gatis Udrass’s plugin, to which I have added a few new featu
 - xTool Studio v1.11.9
 - xTool Studio v1.11.12
 - xTool Studio v1.11.13
+- xTool Studio v1.12.8
 
 <br />
 
